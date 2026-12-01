@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 900" width="1200" height="900">
+  <defs>
+    <linearGradient id="bg3" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#141416"/>
+      <stop offset="50%" stop-color="#1e1914"/>
+      <stop offset="100%" stop-color="#0f0f10"/>
+    </linearGradient>
+    <linearGradient id="gold3" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#b8893a"/>
+      <stop offset="50%" stop-color="#f2cd7c"/>
+      <stop offset="100%" stop-color="#b8893a"/>
+    </linearGradient>
+  </defs>
+  <rect width="1200" height="900" fill="url(#bg3)"/>
+  <rect x="36" y="36" width="1128" height="828" rx="18" fill="none" stroke="url(#gold3)" stroke-width="2" stroke-opacity="0.45"/>
+  <rect x="52" y="52" width="1096" height="796" rx="12" fill="none" stroke="#ffffff" stroke-width="1" stroke-opacity="0.08"/>
+  <g fill="none" stroke="#e5ac45" stroke-opacity="0.32" stroke-width="2">
+    <rect x="420" y="210" width="360" height="220" rx="10"/>
+    <circle cx="515" cy="285" r="24"/>
+    <path d="M445 400 L545 315 L615 370 L680 325 L755 400"/>
+  </g>
+  <rect x="470" y="480" width="260" height="44" rx="22" fill="#e5ac45" fill-opacity="0.16" stroke="#e5ac45" stroke-opacity="0.65"/>
+  <text x="600" y="509" text-anchor="middle" fill="#f5ce7a" font-family="Arial, Helvetica, sans-serif" font-size="22" font-weight="700" letter-spacing="3">DEMO PHOTO 3</text>
+  <text x="600" y="585" text-anchor="middle" fill="#ffffff" font-family="Georgia, serif" font-size="42" font-weight="700">HD Home Furniture Contractor</text>
+  <text x="600" y="638" text-anchor="middle" fill="#c9c2b8" font-family="Arial, Helvetica, sans-serif" font-size="24">Replace this demo slot in gallery-data.js with your original work photo</text>
+</svg>

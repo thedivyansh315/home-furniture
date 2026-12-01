@@ -19,7 +19,9 @@ const projects = {
     "door-window-1.jpg"
   ],
   "TV Unit & Showcase": [
-    "tv-unit-1.jpg"
+    "tv-unit-1.jpg",
+    "tv-unit-2.svg",
+    "tv-unit-4.svg"
   ],
   "Polish & Repair": [
     "polish-repair-1.jpg"
@@ -264,20 +266,32 @@ document.addEventListener('DOMContentLoaded', () => {
   // --- 3. MOBILE MENU TOGGLE ---
   const mobileToggle = document.querySelector('.mobile-nav-toggle');
   const mobileMenu = document.querySelector('.mobile-menu');
+  const mobileMenuClose = document.getElementById('mobileMenuClose');
   const mobileBackdrop = document.querySelector('.mobile-menu-backdrop');
   const mobileLinks = document.querySelectorAll('.mobile-nav-links a');
+
+  const syncBodyScrollLock = () => {
+    const panelOpen = document.getElementById('projectPanel')?.classList.contains('is-open');
+    const lightboxOpen = document.getElementById('projectLightbox')?.classList.contains('is-open');
+    const mobileOpen = mobileMenu?.classList.contains('open');
+    document.body.style.overflow = (panelOpen || lightboxOpen || mobileOpen) ? 'hidden' : '';
+  };
 
   const toggleMobileMenu = (open) => {
     const shouldOpen = open !== undefined ? open : !mobileMenu?.classList.contains('open');
     mobileToggle?.classList.toggle('open', shouldOpen);
     mobileMenu?.classList.toggle('open', shouldOpen);
     mobileBackdrop?.classList.toggle('open', shouldOpen);
-    document.body.style.overflow = shouldOpen ? 'hidden' : '';
+    syncBodyScrollLock();
     mobileToggle?.setAttribute('aria-expanded', shouldOpen ? 'true' : 'false');
   };
 
   if (mobileToggle) {
     mobileToggle.addEventListener('click', () => toggleMobileMenu());
+  }
+
+  if (mobileMenuClose) {
+    mobileMenuClose.addEventListener('click', () => toggleMobileMenu(false));
   }
 
   if (mobileBackdrop) {
@@ -303,7 +317,7 @@ document.addEventListener('DOMContentLoaded', () => {
       const targetEl = document.querySelector(targetId);
       if (targetEl) {
         e.preventDefault();
-        const headerOffset = 80;
+        const headerOffset = (header?.offsetHeight || 68) + 8;
         const elementPosition = targetEl.getBoundingClientRect().top;
         const offsetPosition = elementPosition + window.pageYOffset - headerOffset;
 
@@ -458,6 +472,7 @@ document.addEventListener('DOMContentLoaded', () => {
   const panelNextBtn = document.getElementById('panelNextBtn');
   const panelCounter = document.getElementById('panelCounter');
   const panelThumbs = document.getElementById('panelThumbs');
+  const panelGalleryBtn = document.getElementById('panelGalleryBtn');
   const panelWhatsappBtn = document.getElementById('panelWhatsappBtn');
 
   const lightbox = document.getElementById('projectLightbox');
@@ -472,12 +487,7 @@ document.addEventListener('DOMContentLoaded', () => {
   let activePhotos = [];
   let activeIndex = 0;
 
-  const updateBodyScrollLock = () => {
-    const panelOpen = projectPanel?.classList.contains('is-open');
-    const lightboxOpen = lightbox?.classList.contains('is-open');
-    const mobileOpen = mobileMenu?.classList.contains('open');
-    document.body.style.overflow = (panelOpen || lightboxOpen || mobileOpen) ? 'hidden' : '';
-  };
+  const updateBodyScrollLock = syncBodyScrollLock;
 
   const renderSlide = (index) => {
     if (!activePhotos.length) return;
@@ -517,6 +527,9 @@ document.addEventListener('DOMContentLoaded', () => {
     activeIndex = 0;
 
     if (panelTitle) panelTitle.textContent = category;
+    if (panelGalleryBtn) {
+      panelGalleryBtn.href = `gallery.html?work=${encodeURIComponent(category)}`;
+    }
     if (panelWhatsappBtn) {
       const msg = `Hello, I want a quote for ${category}`;
       panelWhatsappBtn.href = `https://wa.me/917627824315?text=${encodeURIComponent(msg)}`;

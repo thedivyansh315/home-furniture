@@ -118,7 +118,7 @@
   <div class="mobile-menu-backdrop"></div>
   <aside class="mobile-menu" aria-label="Mobile Navigation">
     <div class="mobile-menu-header">
-      <div class="brand-logo" style="margin-bottom: 8px;">
+      <div class="brand-logo">
         <span class="brand-logo-badge">
           <img src="logo.png" alt="HD Home Furniture Contractor Logo" class="brand-logo-img">
         </span>
@@ -139,6 +139,7 @@
           </div>
         </div>
       </div>
+      <button type="button" class="mobile-menu-close" id="mobileMenuClose" aria-label="Close navigation menu">&times;</button>
     </div>
 
     <nav class="mobile-nav-links">
@@ -227,19 +228,19 @@
                 Specialized in solid teak, oak, custom modular cabinetry, luxury upholstered sofas, hotel bedroom suites, and architectural wood installations tailored for Himachal's mountain architecture.
               </p>
               
-              <div class="card" style="background: var(--color-cream); margin-bottom: 20px; padding: 18px;">
-                <div style="display: flex; align-items: center; justify-content: space-between;">
+              <div class="card hero-territory-box">
+                <div class="hero-territory-row">
                   <div>
-                    <strong style="color: var(--color-black); font-size: 0.95rem;">Service Territory</strong>
-                    <p style="font-size: 0.85rem; margin: 0;">Shimla • Manali • Kullu • Dharamshala • Solan • Mandi • Kangra</p>
+                    <strong class="hero-territory-title">Service Territory</strong>
+                    <p class="hero-territory-places">Shimla • Manali • Kullu • Dharamshala • Solan • Mandi • Kangra</p>
                   </div>
                   <span class="badge-tag">Himachal</span>
                 </div>
               </div>
 
-              <div style="display: flex; gap: 12px; align-items: center;">
-                <a href="tel:+918627824315" class="btn btn-dark btn-sm" style="flex: 1;">Direct Call</a>
-                <a href="https://wa.me/918627824315" class="btn btn-primary btn-sm" style="flex: 1;">WhatsApp</a>
+              <div class="hero-card-actions">
+                <a href="tel:+918627824315" class="btn btn-dark btn-sm">Direct Call</a>
+                <a href="https://wa.me/918627824315" class="btn btn-primary btn-sm" target="_blank" rel="noopener">WhatsApp</a>
               </div>
             </div>
           </div>
@@ -528,6 +529,14 @@
     </div>
 
     <div class="project-panel-footer">
+      <a href="gallery.html" id="panelGalleryBtn" class="btn project-gallery-btn">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <rect x="3" y="3" width="18" height="18" rx="2" ry="2"/>
+          <circle cx="8.5" cy="8.5" r="1.5"/>
+          <polyline points="21 15 16 10 5 21"/>
+        </svg>
+        <span>Open Full Photo Gallery</span>
+      </a>
       <a href="https://wa.me/917627824315" id="panelWhatsappBtn" class="btn btn-primary project-wa-btn" target="_blank" rel="noopener">
         <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
           <path d="M12.04 2c-5.46 0-9.91 4.45-9.91 9.91 0 1.75.46 3.45 1.32 4.95L2.05 22l5.25-1.38c1.45.79 3.08 1.21 4.74 1.21 5.46 0 9.91-4.45 9.91-9.91 0-2.65-1.03-5.14-2.9-7.01A9.816 9.816 0 0 0 12.04 2zm.01 18.06c-1.48 0-2.93-.4-4.2-1.15l-.3-.18-3.12.82.83-3.04-.2-.31a8.136 8.136 0 0 1-1.25-4.29c0-4.52 3.68-8.2 8.2-8.2 2.19 0 4.25.85 5.8 2.4 1.55 1.55 2.41 3.61 2.41 5.8 0 4.52-3.68 8.15-8.17 8.15zm4.49-6.13c-.25-.12-1.47-.72-1.7-.81-.23-.08-.39-.12-.56.12-.17.25-.64.81-.79.97-.14.17-.29.19-.54.06-.25-.12-1.05-.39-2-1.23-.74-.66-1.24-1.47-1.39-1.72-.14-.25-.02-.38.11-.5.11-.11.25-.29.37-.43.12-.14.17-.25.25-.41.08-.17.04-.31-.02-.43s-.56-1.34-.76-1.84c-.2-.48-.41-.42-.56-.43h-.48c-.17 0-.44.06-.67.31-.23.25-.88.86-.88 2.1 0 1.24.9 2.44 1.03 2.61.12.17 1.78 2.71 4.3 3.8.6.26 1.07.41 1.44.53.6.19 1.15.16 1.59.1.48-.07 1.47-.6 1.68-1.18.21-.58.21-1.07.15-1.18-.06-.11-.22-.18-.47-.3z"/>
@@ -613,7 +622,7 @@
     </div>
   </footer>
 
-  <!-- Floating Quick-Action Button (WhatsApp) -->
+  <!-- Floating Quick-Action Button (Desktop/Tablet WhatsApp) -->
   <div class="floating-actions" aria-label="Quick contact actions">
     <a href="https://wa.me/918627824315?text=Hello%20HD%20Home%20Furniture%20Contractor%2C%20I%20would%20like%20to%20inquire%20about%20furniture%20contracting." 
        class="floating-btn floating-btn-whatsapp" 
@@ -625,6 +634,25 @@
       </svg>
     </a>
   </div>
+
+  <!-- Mobile Sticky Bottom Quick-Action Bar -->
+  <nav class="mobile-bottom-bar" aria-label="Quick Mobile Contact">
+    <a href="tel:+918627824315" class="mobile-bar-btn mobile-bar-call">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/>
+      </svg>
+      <span>Call Now</span>
+    </a>
+    <a href="https://wa.me/918627824315?text=Hello%20HD%20Home%20Furniture%20Contractor%2C%20I%20would%20like%20to%20inquire%20about%20furniture%20contracting."
+       class="mobile-bar-btn mobile-bar-whatsapp"
+       target="_blank"
+       rel="noopener">
+      <svg width="19" height="19" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+        <path d="M12.04 2c-5.46 0-9.91 4.45-9.91 9.91 0 1.75.46 3.45 1.32 4.95L2.05 22l5.25-1.38c1.45.79 3.08 1.21 4.74 1.21 5.46 0 9.91-4.45 9.91-9.91 0-2.65-1.03-5.14-2.9-7.01A9.816 9.816 0 0 0 12.04 2zm.01 18.06c-1.48 0-2.93-.4-4.2-1.15l-.3-.18-3.12.82.83-3.04-.2-.31a8.136 8.136 0 0 1-1.25-4.29c0-4.52 3.68-8.2 8.2-8.2 2.19 0 4.25.85 5.8 2.4 1.55 1.55 2.41 3.61 2.41 5.8 0 4.52-3.68 8.15-8.17 8.15zm4.49-6.13c-.25-.12-1.47-.72-1.7-.81-.23-.08-.39-.12-.56.12-.17.25-.64.81-.79.97-.14.17-.29.19-.54.06-.25-.12-1.05-.39-2-1.23-.74-.66-1.24-1.47-1.39-1.72-.14-.25-.02-.38.11-.5.11-.11.25-.29.37-.43.12-.14.17-.25.25-.41.08-.17.04-.31-.02-.43s-.56-1.34-.76-1.84c-.2-.48-.41-.42-.56-.43h-.48c-.17 0-.44.06-.67.31-.23.25-.88.86-.88 2.1 0 1.24.9 2.44 1.03 2.61.12.17 1.78 2.71 4.3 3.8.6.26 1.07.41 1.44.53.6.19 1.15.16 1.59.1.48-.07 1.47-.6 1.68-1.18.21-.58.21-1.07.15-1.18-.06-.11-.22-.18-.47-.3z"/>
+      </svg>
+      <span>WhatsApp</span>
+    </a>
+  </nav>
 
   <!-- Core JavaScript -->
   <script src="main.js"></script>
