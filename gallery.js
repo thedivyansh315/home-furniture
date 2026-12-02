@@ -63,15 +63,35 @@ document.addEventListener('DOMContentLoaded', () => {
   const lightboxStage = document.getElementById('galleryLightboxStage');
 
   let activeIndex = 0;
+  const preloadedUrls = new Set();
+  const preloadImage = (url) => {
+    if (!url || preloadedUrls.has(url)) return;
+    preloadedUrls.add(url);
+    const img = new Image();
+    img.decoding = 'async';
+    img.src = url;
+  };
 
   const renderLightbox = (index) => {
     if (!photos.length || !lightboxImg) return;
     activeIndex = (index + photos.length) % photos.length;
     const item = photos[activeIndex];
-    lightboxImg.src = item.src;
+    lightboxImg.decoding = 'async';
     lightboxImg.alt = item.title;
+    if (lightboxImg.getAttribute('src') !== item.src || !lightboxImg.complete) {
+      lightboxImg.classList.add('is-loading');
+      const done = () => lightboxImg.classList.remove('is-loading');
+      lightboxImg.onload = done;
+      lightboxImg.onerror = done;
+      lightboxImg.src = item.src;
+      if (lightboxImg.complete) done();
+    }
     if (lightboxCounter) {
       lightboxCounter.textContent = `${activeIndex + 1} / ${photos.length}`;
+    }
+    if (photos.length > 1) {
+      preloadImage(photos[(activeIndex + 1) % photos.length]?.src);
+      preloadImage(photos[(activeIndex - 1 + photos.length) % photos.length]?.src);
     }
   };
 
@@ -105,7 +125,8 @@ document.addEventListener('DOMContentLoaded', () => {
       const img = document.createElement('img');
       img.src = photo.src;
       img.alt = photo.title;
-      img.loading = idx < 2 ? 'eager' : 'lazy';
+      img.loading = idx < 4 ? 'eager' : 'lazy';
+      img.decoding = 'async';
       img.className = 'full-gallery-img';
 
       const numBadge = document.createElement('span');

@@ -14,6 +14,9 @@
   <!-- Google Fonts: Montserrat & Plus Jakarta Sans -->
   <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:ital,wght@0,300;0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet">
 
+  <!-- Preload brand logo for instant first paint -->
+  <link rel="preload" as="image" href="logo.png">
+
   <!-- Core Stylesheet -->
   <link rel="stylesheet" href="style.css">
 </head>
@@ -24,7 +27,7 @@
     <div class="intro-glow"></div>
     <div class="intro-content">
       <div class="intro-logo-wrap">
-        <img src="logo.png" alt="HD Home Furniture Contractor Logo" class="intro-logo-img">
+        <img src="logo.png" alt="HD Home Furniture Contractor Logo" class="intro-logo-img" decoding="async" fetchpriority="high">
       </div>
       <div class="intro-name-wrap">
         <div class="intro-title-row">
@@ -71,7 +74,7 @@
       <!-- Brand Logo -->
       <a href="#hero" class="brand-logo" aria-label="HD Home Furniture Contractor Home">
         <span class="brand-logo-badge">
-          <img src="logo.png" alt="HD Home Furniture Contractor Logo" class="brand-logo-img">
+          <img src="logo.png" alt="HD Home Furniture Contractor Logo" class="brand-logo-img" decoding="async" fetchpriority="high">
         </span>
         <div class="brand-lockup-text">
           <div class="brand-lockup-main">Home <span>Furniture</span></div>
@@ -120,7 +123,7 @@
     <div class="mobile-menu-header">
       <div class="brand-logo">
         <span class="brand-logo-badge">
-          <img src="logo.png" alt="HD Home Furniture Contractor Logo" class="brand-logo-img">
+          <img src="logo.png" alt="HD Home Furniture Contractor Logo" class="brand-logo-img" decoding="async" fetchpriority="high">
         </span>
         <div class="brand-lockup-text">
           <div class="brand-lockup-main">Home <span>Furniture</span></div>
@@ -167,13 +170,12 @@
     <!-- Hero Base Section -->
     <section class="hero-section" id="hero">
       
-      <!-- Full-Screen Crystal-Clear 1080p/4K Luxury Furniture Showroom Video (Seamless 15s Auto-Rotation) -->
+      <!-- Full-Screen Crystal-Clear 1080p/4K Luxury Furniture Showroom Video (Seamless 4s Auto-Rotation) -->
       <div class="hero-video-bg" aria-hidden="true">
-        <video id="heroVideoA" class="hero-video active" autoplay muted loop playsinline preload="auto">
+        <video id="heroVideoA" class="hero-video active" autoplay muted loop playsinline preload="metadata" poster="full-home-1.jpg">
           <source src="furniture-showroom.mp4" type="video/mp4">
-          <source src="https://assets.mixkit.co/videos/3090/3090-1080.mp4" type="video/mp4">
         </video>
-        <video id="heroVideoB" class="hero-video" muted loop playsinline preload="auto">
+        <video id="heroVideoB" class="hero-video" muted loop playsinline preload="none">
         </video>
       </div>
 
@@ -248,8 +250,8 @@
         </div>
       </div>
 
-      <!-- Auto 15s Showroom Camera View Switcher -->
-      <div class="showroom-view-switcher" aria-label="Showroom Camera Angles (Auto-rotates every 15s)">
+      <!-- Auto 4s Showroom Camera View Switcher -->
+      <div class="showroom-view-switcher" aria-label="Showroom Camera Angles (Auto-rotates every 4s)">
         <span class="switcher-label">Auto Showroom:</span>
         <button type="button" class="view-btn active" data-index="0" data-src="furniture-showroom.mp4">
           <span class="view-btn-text">Living & Woodwork</span>
@@ -380,10 +382,9 @@
 
     <!-- Interactive Services Showcase & Details Section -->
     <section class="section services-showcase-section" id="services">
-      <!-- Full-Section Background Video (Synced with Selected Service Option) -->
+      <!-- Full-Section Background Video (Synced with Selected Service Option, Lazy-Played on View) -->
       <div class="services-video-bg" aria-hidden="true">
-        <video id="servicesBgVideo" class="services-bg-video" autoplay muted loop playsinline preload="auto">
-          <source src="modular-kitchen.mp4" type="video/mp4">
+        <video id="servicesBgVideo" class="services-bg-video" muted loop playsinline preload="none" data-src="modular-kitchen.mp4">
         </video>
       </div>
 
@@ -402,14 +403,14 @@
             <video
               id="serviceShowcaseVideo"
               class="services-showcase-video"
-              autoplay
               muted
               loop
               playsinline
-              preload="auto"
+              preload="none"
+              poster="modern-kitchen-1.jpg"
+              data-src="modular-kitchen.mp4"
               aria-label="Modular Kitchen design by HD Home Furniture Contractor"
             >
-              <source src="modular-kitchen.mp4" type="video/mp4">
             </video>
           </div>
 
@@ -644,7 +645,7 @@
         <div class="footer-brand">
           <div class="brand-logo" style="margin-bottom: 12px;">
             <span class="brand-logo-badge footer-logo-badge">
-              <img src="logo.png" alt="HD Home Furniture Contractor Logo" class="brand-logo-img">
+              <img src="logo.png" alt="HD Home Furniture Contractor Logo" class="brand-logo-img" loading="lazy" decoding="async">
             </span>
             <div class="brand-lockup-text brand-lockup-footer">
               <div class="brand-lockup-main">Home <span>Furniture</span></div>

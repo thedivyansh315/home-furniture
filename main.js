@@ -35,38 +35,78 @@ const projects = {
 };
 
 document.addEventListener('DOMContentLoaded', () => {
-  // --- 00. OPENING INTRO SPLASH PRELOADER ---
+  const connection = navigator.connection || navigator.mozConnection || navigator.webkitConnection;
+  const isSaveData = Boolean(connection?.saveData);
+  const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const isDesktopViewport = () => window.matchMedia('(min-width: 992px)').matches;
+
+  // Shared image preloader cache for instant photo switching
+  const preloadedUrls = new Set();
+  const preloadImage = (url) => {
+    if (!url || preloadedUrls.has(url)) return;
+    preloadedUrls.add(url);
+    const img = new Image();
+    img.decoding = 'async';
+    img.src = url;
+  };
+  const preloadImageList = (urls) => {
+    if (Array.isArray(urls)) urls.forEach(preloadImage);
+  };
+
+  // --- 00. OPENING INTRO SPLASH PRELOADER (Snappy + Once per session) ---
   const introPreloader = document.getElementById('introPreloader');
   if (introPreloader) {
     let introClosed = false;
-    const hideIntro = () => {
+    const alreadySeen = (() => {
+      try {
+        return sessionStorage.getItem('hd_intro_seen') === '1';
+      } catch {
+        return false;
+      }
+    })();
+
+    const hideIntro = (instant = false) => {
       if (introClosed) return;
       introClosed = true;
-      introPreloader.classList.add('is-hidden');
+      try {
+        sessionStorage.setItem('hd_intro_seen', '1');
+      } catch {
+        // Ignore storage restrictions
+      }
       document.body.classList.remove('intro-active');
+      if (instant) {
+        introPreloader.remove();
+        return;
+      }
+      introPreloader.classList.add('is-hidden');
       setTimeout(() => {
         introPreloader.remove();
-      }, 750);
+      }, 380);
     };
 
-    const autoCloseTimer = setTimeout(hideIntro, 2450);
+    if (alreadySeen || prefersReducedMotion) {
+      hideIntro(true);
+    } else {
+      const autoCloseTimer = setTimeout(() => hideIntro(false), 980);
 
-    // Allow clicking/tapping or pressing Escape to skip intro immediately
-    introPreloader.addEventListener('click', () => {
-      clearTimeout(autoCloseTimer);
-      hideIntro();
-    });
-    document.addEventListener('keydown', (e) => {
-      if (e.key === 'Escape' && !introClosed) {
+      // Allow clicking/tapping or pressing Escape to skip intro immediately
+      introPreloader.addEventListener('click', () => {
         clearTimeout(autoCloseTimer);
-        hideIntro();
-      }
-    }, { once: true });
+        hideIntro(false);
+      });
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape' && !introClosed) {
+          clearTimeout(autoCloseTimer);
+          hideIntro(false);
+        }
+      }, { once: true });
+    }
   } else {
     document.body.classList.remove('intro-active');
   }
 
-  // --- 0. HERO VIDEO 15-SECOND AUTOMATIC SHOWROOM ROTATION ---
+  // --- 0. HERO VIDEO 4-SECOND AUTOMATIC SHOWROOM ROTATION (VIEWPORT-AWARE) ---
+  const heroSection = document.getElementById('hero');
   const videoA = document.getElementById('heroVideoA');
   const videoB = document.getElementById('heroVideoB');
   const viewButtons = document.querySelectorAll('.showroom-view-switcher .view-btn');
@@ -81,7 +121,31 @@ document.addEventListener('DOMContentLoaded', () => {
   let activeVideo = videoA;
   let inactiveVideo = videoB;
   let autoTimer = null;
-  const ROTATION_INTERVAL = 15000; // 15 seconds
+  let preloadNextTimer = null;
+  let isHeroVisible = true;
+  const ROTATION_INTERVAL = 4000; // 4 seconds
+
+  const ensureMutedAutoplay = (videoEl) => {
+    if (!videoEl) return;
+    videoEl.muted = true;
+    videoEl.defaultMuted = true;
+    const playPromise = videoEl.play();
+    if (playPromise !== undefined) {
+      playPromise.catch(() => {
+        const unlock = () => {
+          if (isHeroVisible || videoEl !== activeVideo) {
+            videoEl.play().catch(() => {});
+          }
+          window.removeEventListener('touchstart', unlock);
+          window.removeEventListener('click', unlock);
+          window.removeEventListener('scroll', unlock);
+        };
+        window.addEventListener('touchstart', unlock, { once: true, passive: true });
+        window.addEventListener('click', unlock, { once: true, passive: true });
+        window.addEventListener('scroll', unlock, { once: true, passive: true });
+      });
+    }
+  };
 
   const restartProgressAnimation = (index) => {
     viewButtons.forEach((btn, i) => {
@@ -89,12 +153,27 @@ document.addEventListener('DOMContentLoaded', () => {
       const progress = btn.querySelector('.view-progress');
       if (progress) {
         progress.style.animation = 'none';
-        void progress.offsetWidth; // Force reflow
         if (i === index) {
-          progress.style.animation = '';
+          requestAnimationFrame(() => {
+            requestAnimationFrame(() => {
+              progress.style.animation = '';
+            });
+          });
         }
       }
     });
+  };
+
+  const stageNextHeroVideo = (nextIndex) => {
+    if (!inactiveVideo || isSaveData) return;
+    const nextSrc = showroomScenes[nextIndex]?.src;
+    if (!nextSrc || inactiveVideo.getAttribute('data-loaded-src') === nextSrc) return;
+    inactiveVideo.setAttribute('data-loaded-src', nextSrc);
+    inactiveVideo.preload = 'auto';
+    inactiveVideo.src = nextSrc;
+    inactiveVideo.muted = true;
+    inactiveVideo.defaultMuted = true;
+    inactiveVideo.load();
   };
 
   const switchToScene = (index) => {
@@ -106,20 +185,28 @@ document.addEventListener('DOMContentLoaded', () => {
     restartProgressAnimation(index);
 
     if (inactiveVideo && activeVideo) {
-      inactiveVideo.src = targetScene.src;
-      inactiveVideo.muted = true;
-      inactiveVideo.defaultMuted = true;
+      if (inactiveVideo.getAttribute('data-loaded-src') !== targetScene.src) {
+        inactiveVideo.setAttribute('data-loaded-src', targetScene.src);
+        inactiveVideo.src = targetScene.src;
+        inactiveVideo.muted = true;
+        inactiveVideo.defaultMuted = true;
+        inactiveVideo.load();
+      }
       inactiveVideo.currentTime = 0;
-      inactiveVideo.load();
 
       const playPromise = inactiveVideo.play();
       const doCrossfade = () => {
+        const previousActive = activeVideo;
         inactiveVideo.classList.add('active');
-        activeVideo.classList.remove('active');
+        previousActive.classList.remove('active');
+        setTimeout(() => {
+          if (!previousActive.classList.contains('active')) {
+            previousActive.pause();
+          }
+        }, 650);
         // Swap active and inactive pointers
-        const temp = activeVideo;
         activeVideo = inactiveVideo;
-        inactiveVideo = temp;
+        inactiveVideo = previousActive;
       };
 
       if (playPromise !== undefined) {
@@ -132,46 +219,68 @@ document.addEventListener('DOMContentLoaded', () => {
     }
   };
 
+  const stopAutoRotation = () => {
+    if (autoTimer) {
+      clearInterval(autoTimer);
+      autoTimer = null;
+    }
+    if (preloadNextTimer) {
+      clearTimeout(preloadNextTimer);
+      preloadNextTimer = null;
+    }
+  };
+
+  const scheduleNextPreload = () => {
+    if (preloadNextTimer) clearTimeout(preloadNextTimer);
+    if (isSaveData) return;
+    // Gently stage the next clip before swap instead of at initial page load
+    preloadNextTimer = setTimeout(() => {
+      if (isHeroVisible && !document.hidden) {
+        const nextIndex = (currentSceneIndex + 1) % showroomScenes.length;
+        stageNextHeroVideo(nextIndex);
+      }
+    }, Math.max(500, ROTATION_INTERVAL - 2500));
+  };
+
   const startAutoRotation = () => {
-    if (autoTimer) clearInterval(autoTimer);
+    stopAutoRotation();
+    if (isSaveData || prefersReducedMotion || !isHeroVisible || document.hidden) return;
+    scheduleNextPreload();
     autoTimer = setInterval(() => {
+      if (!isHeroVisible || document.hidden) return;
       const nextIndex = (currentSceneIndex + 1) % showroomScenes.length;
       switchToScene(nextIndex);
+      scheduleNextPreload();
     }, ROTATION_INTERVAL);
   };
 
-  // Ensure initial video playback
+  // Ensure initial hero video playback (do NOT eagerly preload videoB on load)
   if (videoA) {
-    videoA.muted = true;
-    videoA.defaultMuted = true;
-    const initialPlay = videoA.play();
-    if (initialPlay !== undefined) {
-      initialPlay.catch(() => {
-        const unlock = () => {
-          videoA.play().catch(() => {});
-          window.removeEventListener('touchstart', unlock);
-          window.removeEventListener('click', unlock);
-          window.removeEventListener('scroll', unlock);
-        };
-        window.addEventListener('touchstart', unlock, { once: true, passive: true });
-        window.addEventListener('click', unlock, { once: true, passive: true });
-        window.addEventListener('scroll', unlock, { once: true, passive: true });
-      });
-    }
+    videoA.setAttribute('data-loaded-src', showroomScenes[0].src);
+    ensureMutedAutoplay(videoA);
   }
 
-  // Preload videoB with second clip
-  if (videoB) {
-    videoB.src = showroomScenes[1].src;
-    videoB.muted = true;
-    videoB.defaultMuted = true;
-    videoB.load();
-  }
-
-  // Start 15-second automatic rotation
   startAutoRotation();
 
-  // Manual clicking switches immediately and resets 15-second auto timer
+  // Pause hero video & rotation when scrolled off-screen to keep mobile/laptop scrolling silky smooth
+  if (heroSection && 'IntersectionObserver' in window) {
+    const heroVisibilityObserver = new IntersectionObserver((entries) => {
+      entries.forEach((entry) => {
+        isHeroVisible = entry.isIntersecting;
+        if (isHeroVisible && !document.hidden) {
+          activeVideo?.play().catch(() => {});
+          startAutoRotation();
+        } else {
+          activeVideo?.pause();
+          inactiveVideo?.pause();
+          stopAutoRotation();
+        }
+      });
+    }, { threshold: 0.08 });
+    heroVisibilityObserver.observe(heroSection);
+  }
+
+  // Manual clicking switches immediately and resets 4-second auto timer
   viewButtons.forEach((btn, idx) => {
     btn.addEventListener('click', () => {
       switchToScene(idx);
@@ -250,18 +359,27 @@ document.addEventListener('DOMContentLoaded', () => {
     statsObserver.observe(statsTrigger);
   }
 
-  // --- 2. STICKY HEADER SCROLL STATE ---
+  // --- 2. STICKY HEADER SCROLL STATE (rAF-throttled) ---
   const header = document.querySelector('.site-header');
+  let lastScrolled = null;
+  let scrollTicking = false;
+  const updateHeaderScroll = () => {
+    scrollTicking = false;
+    const scrolled = window.scrollY > 30;
+    if (scrolled !== lastScrolled) {
+      lastScrolled = scrolled;
+      header?.classList.toggle('is-scrolled', scrolled);
+    }
+  };
   const handleHeaderScroll = () => {
-    if (window.scrollY > 30) {
-      header?.classList.add('is-scrolled');
-    } else {
-      header?.classList.remove('is-scrolled');
+    if (!scrollTicking) {
+      scrollTicking = true;
+      requestAnimationFrame(updateHeaderScroll);
     }
   };
 
   window.addEventListener('scroll', handleHeaderScroll, { passive: true });
-  handleHeaderScroll();
+  updateHeaderScroll();
 
   // --- 3. MOBILE MENU TOGGLE ---
   const mobileToggle = document.querySelector('.mobile-nav-toggle');
@@ -375,6 +493,7 @@ document.addEventListener('DOMContentLoaded', () => {
     }
   };
 
+  const servicesSection = document.getElementById('services');
   const serviceTabBtns = document.querySelectorAll('.service-tab-btn');
   const serviceVideoEl = document.getElementById('serviceShowcaseVideo');
   const serviceBgVideoEl = document.getElementById('servicesBgVideo');
@@ -383,32 +502,49 @@ document.addEventListener('DOMContentLoaded', () => {
   const serviceP1El = document.getElementById('serviceDetailP1');
   const serviceP2El = document.getElementById('serviceDetailP2');
 
-  const ensureMutedAutoplay = (videoEl) => {
+  let isServicesVisible = false;
+
+  const loadAndPlayServiceVideo = (videoEl, src) => {
     if (!videoEl) return;
-    videoEl.muted = true;
-    videoEl.defaultMuted = true;
-    const playPromise = videoEl.play();
-    if (playPromise !== undefined) {
-      playPromise.catch(() => {
-        const unlock = () => {
-          videoEl.play().catch(() => {});
-          window.removeEventListener('touchstart', unlock);
-          window.removeEventListener('click', unlock);
-          window.removeEventListener('scroll', unlock);
-        };
-        window.addEventListener('touchstart', unlock, { once: true, passive: true });
-        window.addEventListener('click', unlock, { once: true, passive: true });
-        window.addEventListener('scroll', unlock, { once: true, passive: true });
-      });
+    const targetSrc = src || videoEl.getAttribute('data-src');
+    if (!targetSrc) return;
+    if (videoEl.getAttribute('data-loaded-src') !== targetSrc) {
+      videoEl.setAttribute('data-loaded-src', targetSrc);
+      videoEl.src = targetSrc;
+      videoEl.muted = true;
+      videoEl.defaultMuted = true;
+      videoEl.load();
+    }
+    ensureMutedAutoplay(videoEl);
+  };
+
+  const syncServicesVideosPlayback = () => {
+    if (isServicesVisible && !document.hidden) {
+      loadAndPlayServiceVideo(serviceVideoEl);
+      if (isDesktopViewport() && !isSaveData) {
+        loadAndPlayServiceVideo(serviceBgVideoEl);
+      } else {
+        serviceBgVideoEl?.pause();
+      }
+    } else {
+      serviceVideoEl?.pause();
+      serviceBgVideoEl?.pause();
     }
   };
 
   const switchServiceVideo = (videoEl, src, ariaLabel) => {
     if (!videoEl || !src) return;
-    videoEl.classList.add('is-switching');
     if (ariaLabel) {
       videoEl.setAttribute('aria-label', ariaLabel);
     }
+    videoEl.setAttribute('data-src', src);
+
+    // On mobile/tablet or save-data, skip decoding secondary background video
+    if (videoEl === serviceBgVideoEl && (!isDesktopViewport() || isSaveData)) {
+      return;
+    }
+
+    videoEl.classList.add('is-switching');
 
     let settled = false;
     const finishSwitch = () => {
@@ -420,6 +556,7 @@ document.addEventListener('DOMContentLoaded', () => {
     videoEl.addEventListener('loadeddata', finishSwitch, { once: true });
     setTimeout(finishSwitch, 320);
 
+    videoEl.setAttribute('data-loaded-src', src);
     videoEl.src = src;
     videoEl.muted = true;
     videoEl.defaultMuted = true;
@@ -428,8 +565,36 @@ document.addEventListener('DOMContentLoaded', () => {
     videoEl.play().catch(() => {});
   };
 
-  ensureMutedAutoplay(serviceVideoEl);
-  ensureMutedAutoplay(serviceBgVideoEl);
+  // Lazy-load and play Services videos ONLY when scrolled near/into view
+  if (servicesSection && 'IntersectionObserver' in window) {
+    const servicesObserver = new IntersectionObserver((entries) => {
+      entries.forEach((entry) => {
+        isServicesVisible = entry.isIntersecting;
+        syncServicesVideosPlayback();
+      });
+    }, { rootMargin: '220px 0px', threshold: 0.01 });
+    servicesObserver.observe(servicesSection);
+  } else {
+    isServicesVisible = true;
+    syncServicesVideosPlayback();
+  }
+
+  // Pause all videos when browser tab is inactive
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden) {
+      activeVideo?.pause();
+      inactiveVideo?.pause();
+      serviceVideoEl?.pause();
+      serviceBgVideoEl?.pause();
+      stopAutoRotation();
+    } else {
+      if (isHeroVisible) {
+        activeVideo?.play().catch(() => {});
+        startAutoRotation();
+      }
+      syncServicesVideosPlayback();
+    }
+  });
 
   if (serviceTabBtns.length && serviceVideoEl && serviceTitleEl && serviceP1El && serviceP2El) {
     serviceTabBtns.forEach(btn => {
@@ -489,6 +654,22 @@ document.addEventListener('DOMContentLoaded', () => {
 
   const updateBodyScrollLock = syncBodyScrollLock;
 
+  const setImgWithLoadingState = (imgEl, src, altText) => {
+    if (!imgEl) return;
+    imgEl.decoding = 'async';
+    imgEl.alt = altText;
+    if (imgEl.getAttribute('src') === src && imgEl.complete) {
+      imgEl.classList.remove('is-loading');
+      return;
+    }
+    imgEl.classList.add('is-loading');
+    const done = () => imgEl.classList.remove('is-loading');
+    imgEl.onload = done;
+    imgEl.onerror = done;
+    imgEl.src = src;
+    if (imgEl.complete) done();
+  };
+
   const renderSlide = (index) => {
     if (!activePhotos.length) return;
     activeIndex = (index + activePhotos.length) % activePhotos.length;
@@ -496,16 +677,16 @@ document.addEventListener('DOMContentLoaded', () => {
     const counterText = `${activeIndex + 1} / ${activePhotos.length}`;
     const altText = `${activeCategory} project photo ${activeIndex + 1}`;
 
-    if (panelMainImg) {
-      panelMainImg.src = src;
-      panelMainImg.alt = altText;
-    }
+    setImgWithLoadingState(panelMainImg, src, altText);
     if (panelCounter) panelCounter.textContent = counterText;
-    if (lightboxImg) {
-      lightboxImg.src = src;
-      lightboxImg.alt = altText;
-    }
+    setImgWithLoadingState(lightboxImg, src, altText);
     if (lightboxCounter) lightboxCounter.textContent = counterText;
+
+    // Preload adjacent slides for instant next/prev navigation
+    if (activePhotos.length > 1) {
+      preloadImage(activePhotos[(activeIndex + 1) % activePhotos.length]);
+      preloadImage(activePhotos[(activeIndex - 1 + activePhotos.length) % activePhotos.length]);
+    }
 
     const thumbButtons = panelThumbs?.querySelectorAll('.project-thumb-btn') || [];
     thumbButtons.forEach((btn, i) => {
@@ -522,6 +703,7 @@ document.addEventListener('DOMContentLoaded', () => {
     const photos = projects[category];
     if (!photos || !photos.length || !projectPanel) return;
 
+    preloadImageList(photos);
     activeCategory = category;
     activePhotos = photos;
     activeIndex = 0;
@@ -549,6 +731,7 @@ document.addEventListener('DOMContentLoaded', () => {
         thumbImg.src = photoSrc;
         thumbImg.alt = `${category} thumbnail ${i + 1}`;
         thumbImg.loading = 'lazy';
+        thumbImg.decoding = 'async';
 
         thumbBtn.appendChild(thumbImg);
         thumbBtn.addEventListener('click', () => renderSlide(i));
@@ -606,7 +789,8 @@ document.addEventListener('DOMContentLoaded', () => {
       const img = document.createElement('img');
       img.src = photos[0];
       img.alt = `${category} project by HD Home Furniture Contractor`;
-      img.loading = 'lazy';
+      img.loading = idx < 3 ? 'eager' : 'lazy';
+      img.decoding = 'async';
       img.className = 'project-card-img';
 
       const overlay = document.createElement('div');
@@ -634,6 +818,10 @@ document.addEventListener('DOMContentLoaded', () => {
       card.appendChild(badge);
       card.appendChild(content);
 
+      // Warm category photos on hover/touch intent so opening the panel is instant
+      const warmCategory = () => preloadImageList(photos);
+      card.addEventListener('pointerenter', warmCategory, { once: true, passive: true });
+      card.addEventListener('touchstart', warmCategory, { once: true, passive: true });
       card.addEventListener('click', () => openPanel(category));
       card.addEventListener('keydown', (e) => {
         if (e.key === 'Enter' || e.key === ' ') {
