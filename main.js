@@ -714,7 +714,7 @@ document.addEventListener('DOMContentLoaded', () => {
     }
     if (panelWhatsappBtn) {
       const msg = `Hello, I want a quote for ${category}`;
-      panelWhatsappBtn.href = `https://wa.me/917627824315?text=${encodeURIComponent(msg)}`;
+      panelWhatsappBtn.href = `https://wa.me/918627824315?text=${encodeURIComponent(msg)}`;
     }
 
     if (panelThumbs) {

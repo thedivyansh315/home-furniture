@@ -47,7 +47,7 @@ document.addEventListener('DOMContentLoaded', () => {
     ctaTextEl.textContent = `Interested in ${matchedCategory} work? Send us a message on WhatsApp for pricing & designs.`;
   }
 
-  const waUrl = `https://wa.me/917627824315?text=${encodeURIComponent(
+  const waUrl = `https://wa.me/918627824315?text=${encodeURIComponent(
     `Hello, I saw your ${matchedCategory} gallery and want a quote.`
   )}`;
   if (headerWaBtn) headerWaBtn.href = waUrl;
