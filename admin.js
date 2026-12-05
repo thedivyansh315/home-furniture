@@ -47,7 +47,7 @@
     }
   };
 
-  const compressPhotoForGallery = (file, maxPx = 1400, quality = 0.84) =>
+  const compressPhotoForGallery = (file, targetW = 1200, targetH = 750, quality = 0.86) =>
     new Promise((resolve, reject) => {
       if (!file || !file.type.startsWith('image/')) {
         reject(new Error('Please choose a valid image file (JPG, PNG, WEBP).'));
@@ -59,14 +59,45 @@
         const img = new Image();
         img.onerror = () => reject(new Error('Invalid image file.'));
         img.onload = () => {
-          const scale = Math.min(1, maxPx / Math.max(img.width, img.height));
-          const w = Math.max(1, Math.round(img.width * scale));
-          const h = Math.max(1, Math.round(img.height * scale));
           const canvas = document.createElement('canvas');
-          canvas.width = w;
-          canvas.height = h;
+          canvas.width = targetW;
+          canvas.height = targetH;
           const ctx = canvas.getContext('2d');
-          ctx.drawImage(img, 0, 0, w, h);
+
+          // Normalize every uploaded image to an equal 1200x750 (16:10) frame
+          ctx.fillStyle = '#0B0B0C';
+          ctx.fillRect(0, 0, targetW, targetH);
+
+          const imgRatio = img.width / Math.max(1, img.height);
+          if (imgRatio >= 1.2) {
+            // Landscape photos: clean center-crop (cover) to fill the uniform frame
+            const scale = Math.max(targetW / img.width, targetH / img.height);
+            const dw = img.width * scale;
+            const dh = img.height * scale;
+            const dx = (targetW - dw) / 2;
+            const dy = (targetH - dh) / 2;
+            ctx.drawImage(img, dx, dy, dw, dh);
+          } else {
+            // Portrait/square photos: blurred dark backdrop + full centered photo so nothing is cut off
+            const bgScale = Math.max(targetW / img.width, targetH / img.height);
+            const bgW = img.width * bgScale;
+            const bgH = img.height * bgScale;
+            ctx.save();
+            if ('filter' in ctx) {
+              ctx.filter = 'blur(20px) brightness(0.42)';
+            }
+            ctx.drawImage(img, (targetW - bgW) / 2, (targetH - bgH) / 2, bgW, bgH);
+            ctx.restore();
+
+            ctx.fillStyle = 'rgba(11, 11, 12, 0.35)';
+            ctx.fillRect(0, 0, targetW, targetH);
+
+            const fgScale = Math.min(targetW / img.width, targetH / img.height);
+            const fw = img.width * fgScale;
+            const fh = img.height * fgScale;
+            ctx.drawImage(img, (targetW - fw) / 2, (targetH - fh) / 2, fw, fh);
+          }
+
           canvas.toBlob(
             (blob) => {
               if (!blob) {
@@ -645,12 +676,28 @@
       await loadAllReviews();
     };
 
+    const activateTab = (target) => {
+      if (!target) return;
+      tabBtns.forEach((b) => b.classList.toggle('active', b.getAttribute('data-tab') === target));
+      tabPanels.forEach((p) => p.classList.toggle('active', p.getAttribute('data-panel') === target));
+    };
+
     // --- EVENT LISTENERS ---
     tabBtns.forEach((btn) => {
       btn.addEventListener('click', () => {
-        const target = btn.getAttribute('data-tab');
-        tabBtns.forEach((b) => b.classList.toggle('active', b === btn));
-        tabPanels.forEach((p) => p.classList.toggle('active', p.getAttribute('data-panel') === target));
+        activateTab(btn.getAttribute('data-tab'));
+      });
+    });
+
+    document.querySelectorAll('[data-open-tab]').forEach((cardBtn) => {
+      cardBtn.addEventListener('click', () => {
+        const target = cardBtn.getAttribute('data-open-tab');
+        const focusId = cardBtn.getAttribute('data-focus-target');
+        activateTab(target);
+        document.querySelector('.admin-tabs')?.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+        if (focusId) {
+          setTimeout(() => document.getElementById(focusId)?.focus({ preventScroll: true }), 120);
+        }
       });
     });
 

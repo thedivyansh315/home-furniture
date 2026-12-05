@@ -4,14 +4,14 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="robots" content="noindex, nofollow">
-  <meta name="theme-color" content="#111111">
+  <meta name="theme-color" content="#0B0B0C">
   <title>Admin Dashboard | HD Home Furniture Contractor</title>
 
   <link rel="icon" type="image/png" href="logo.png">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@500;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="style.css?v=2">
 </head>
 <body class="admin-page">
 
@@ -116,22 +116,26 @@
         <!-- TAB 1: OVERVIEW -->
         <div class="admin-tab-panel active" data-panel="overview">
           <div class="admin-metrics-grid">
-            <div class="admin-metric-card">
+            <button type="button" class="admin-metric-card is-clickable" data-open-tab="gallery" data-focus-target="adminGalleryCatSelect">
               <span class="admin-metric-label">Gallery Categories</span>
               <strong class="admin-metric-val" id="metricCategories">8</strong>
-            </div>
-            <div class="admin-metric-card">
+              <span class="admin-metric-link">Open Categories &rarr;</span>
+            </button>
+            <button type="button" class="admin-metric-card is-clickable" data-open-tab="gallery" data-focus-target="adminPhotoFileInput">
               <span class="admin-metric-label">Total Gallery Photos</span>
               <strong class="admin-metric-val" id="metricPhotos">0</strong>
-            </div>
-            <div class="admin-metric-card">
+              <span class="admin-metric-link">Manage Photos &rarr;</span>
+            </button>
+            <button type="button" class="admin-metric-card is-clickable" data-open-tab="reviews">
               <span class="admin-metric-label">Total Client Reviews</span>
               <strong class="admin-metric-val" id="metricReviews">0</strong>
-            </div>
-            <div class="admin-metric-card">
+              <span class="admin-metric-link">Manage Reviews &rarr;</span>
+            </button>
+            <button type="button" class="admin-metric-card is-clickable" data-open-tab="reviews">
               <span class="admin-metric-label">Average Rating</span>
               <strong class="admin-metric-val" id="metricAvgRating">5.0 ★</strong>
-            </div>
+              <span class="admin-metric-link">View Ratings &rarr;</span>
+            </button>
           </div>
 
           <div class="admin-card">
@@ -153,7 +157,10 @@
                 <h3>Client Feedback &amp; Ratings</h3>
                 <p class="admin-muted">Approve, hide, or permanently delete any client or test review.</p>
               </div>
-              <button type="button" id="adminReloadReviewsBtn" class="btn btn-outline-gold btn-sm">Refresh Reviews</button>
+              <div class="admin-card-actions">
+                <button type="button" class="btn btn-outline-gold btn-sm admin-back-overview-btn" data-open-tab="overview">&larr; Back to Admin Home</button>
+                <button type="button" id="adminReloadReviewsBtn" class="btn btn-outline-gold btn-sm">Refresh Reviews</button>
+              </div>
             </div>
             <div id="adminReviewsList" class="admin-reviews-list"></div>
           </div>
@@ -167,7 +174,10 @@
                 <h3>Work Photo Gallery Manager</h3>
                 <p class="admin-muted">Upload real photos directly from your phone or computer, edit titles, or remove demo SVG slots.</p>
               </div>
-              <button type="button" id="adminSaveGalleryBtn" class="btn btn-primary btn-sm">Save Gallery Live</button>
+              <div class="admin-card-actions">
+                <button type="button" class="btn btn-outline-gold btn-sm admin-back-overview-btn" data-open-tab="overview">&larr; Back to Admin Home</button>
+                <button type="button" id="adminSaveGalleryBtn" class="btn btn-primary btn-sm">Save Gallery Live</button>
+              </div>
             </div>
 
             <div class="admin-gallery-toolbar">
@@ -209,7 +219,10 @@
                 <h3>Budget Calculator Rates</h3>
                 <p class="admin-muted">Update minimum &amp; maximum ₹ rates for With-Material and Labour-Only estimates.</p>
               </div>
-              <button type="button" id="adminSaveCalcBtn" class="btn btn-primary btn-sm">Save Calculator Rates</button>
+              <div class="admin-card-actions">
+                <button type="button" class="btn btn-outline-gold btn-sm admin-back-overview-btn" data-open-tab="overview">&larr; Back to Admin Home</button>
+                <button type="button" id="adminSaveCalcBtn" class="btn btn-primary btn-sm">Save Calculator Rates</button>
+              </div>
             </div>
 
             <div class="fb-field" style="max-width: 340px; margin-bottom: 18px;">
@@ -237,7 +250,10 @@
                 <h3>Business Info, Stats &amp; AI Welcome</h3>
                 <p class="admin-muted">Changes update top bar, call/WhatsApp links, About counters, and AI Assistant live.</p>
               </div>
-              <button type="button" id="adminSaveSettingsBtn" class="btn btn-primary btn-sm">Save Settings Live</button>
+              <div class="admin-card-actions">
+                <button type="button" class="btn btn-outline-gold btn-sm admin-back-overview-btn" data-open-tab="overview">&larr; Back to Admin Home</button>
+                <button type="button" id="adminSaveSettingsBtn" class="btn btn-primary btn-sm">Save Settings Live</button>
+              </div>
             </div>
 
             <div class="feedback-form-grid">
