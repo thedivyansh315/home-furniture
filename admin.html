@@ -1,0 +1,312 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="robots" content="noindex, nofollow">
+  <meta name="theme-color" content="#111111">
+  <title>Admin Dashboard | HD Home Furniture Contractor</title>
+
+  <link rel="icon" type="image/png" href="logo.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@500;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body class="admin-page">
+
+  <!-- Top Header -->
+  <header class="gallery-page-header admin-header">
+    <div class="container gallery-header-inner">
+      <a href="index.html" class="btn btn-outline-gold btn-sm gallery-back-btn admin-back-btn">
+        <span aria-hidden="true">&larr;</span>
+        <span>Back to Website</span>
+      </a>
+
+      <a href="index.html" class="brand-logo gallery-brand-mini" aria-label="View Website">
+        <span class="brand-logo-badge">
+          <img src="logo.png" alt="HD Logo" class="brand-logo-img">
+        </span>
+        <div class="brand-lockup-text">
+          <div class="brand-lockup-main">Home <span>Furniture</span></div>
+          <div class="brand-lockup-contractor">
+            <span class="contractor-line"></span>
+            <span class="contractor-word">ADMIN PANEL</span>
+            <span class="contractor-line"></span>
+          </div>
+        </div>
+      </a>
+
+      <div class="admin-header-right">
+        <span class="admin-mode-badge" id="adminCloudBadge">Checking Cloud...</span>
+        <button type="button" id="adminLogoutBtn" class="btn btn-dark btn-sm" hidden>Logout</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="admin-main">
+    <div class="container">
+
+      <!-- LOGIN GATE -->
+      <section id="adminLoginSection" class="admin-login-wrap">
+        <div class="admin-login-card">
+          <span class="eyebrow">PRIVATE OWNER ACCESS</span>
+          <h1>Admin <span class="text-gold">Dashboard Login</span></h1>
+          <p class="admin-login-desc">
+            Sign in with your owner email and password to upload work photos, moderate client reviews, edit calculator rates, and update website content live.
+          </p>
+
+          <div id="adminSetupNotice" class="admin-notice" hidden>
+            <strong>Cloud Setup Pending:</strong> `cloud-config.js` me abhi Supabase URL &amp; Key add nahi hai. Live multi-device sync ke liye <code>ADMIN-SETUP.md</code> dekhein — ya niche <em>Local Preview Mode</em> se dashboard test karein.
+          </div>
+
+          <form id="adminLoginForm" class="admin-form">
+            <div class="fb-field">
+              <label for="adminEmail" class="fb-label">Admin Email ID</label>
+              <input type="email" id="adminEmail" class="fb-input" placeholder="owner@gmail.com" required autocomplete="email">
+            </div>
+            <div class="fb-field">
+              <label for="adminPassword" class="fb-label">Password</label>
+              <input type="password" id="adminPassword" class="fb-input" placeholder="Enter your password" required autocomplete="current-password">
+            </div>
+
+            <div id="adminLoginError" class="fb-status is-error" hidden></div>
+
+            <button type="submit" id="adminLoginSubmit" class="btn btn-primary btn-lg" style="width: 100%;">
+              <span>Login to Admin Panel</span>
+            </button>
+          </form>
+
+          <div id="adminPreviewLoginWrap" class="admin-preview-login" hidden>
+            <button type="button" id="adminEnterPreviewBtn" class="btn btn-outline-gold" style="width: 100%;">
+              <span>Open Local Preview Mode (Test Only)</span>
+            </button>
+          </div>
+
+          <div class="admin-login-back">
+            <a href="index.html" class="admin-login-back-link">&larr; Back to User Website</a>
+          </div>
+        </div>
+      </section>
+
+      <!-- DASHBOARD WORKSPACE -->
+      <section id="adminDashboardSection" class="admin-dashboard" hidden>
+        <div class="admin-top-bar">
+          <div>
+            <h1 class="admin-dash-title">Website <span class="text-gold">Control Center</span></h1>
+            <p class="admin-dash-sub" id="adminUserLabel">Logged in</p>
+          </div>
+          <div class="admin-top-actions">
+            <button type="button" id="adminRefreshBtn" class="btn btn-outline-gold btn-sm">Reload Cloud Data</button>
+            <button type="button" id="adminSaveAllBtn" class="btn btn-primary btn-sm">Save All Changes Live</button>
+          </div>
+        </div>
+
+        <div id="adminGlobalToast" class="admin-toast" role="status" aria-live="polite" hidden></div>
+
+        <!-- Tabs -->
+        <nav class="admin-tabs" role="tablist" aria-label="Admin sections">
+          <button type="button" class="admin-tab-btn active" data-tab="overview">Overview</button>
+          <button type="button" class="admin-tab-btn" data-tab="reviews">Client Reviews</button>
+          <button type="button" class="admin-tab-btn" data-tab="gallery">Photos &amp; Gallery</button>
+          <button type="button" class="admin-tab-btn" data-tab="calculator">Calculator Rates</button>
+          <button type="button" class="admin-tab-btn" data-tab="settings">Site Info, Stats &amp; FAQs</button>
+        </nav>
+
+        <!-- TAB 1: OVERVIEW -->
+        <div class="admin-tab-panel active" data-panel="overview">
+          <div class="admin-metrics-grid">
+            <div class="admin-metric-card">
+              <span class="admin-metric-label">Gallery Categories</span>
+              <strong class="admin-metric-val" id="metricCategories">8</strong>
+            </div>
+            <div class="admin-metric-card">
+              <span class="admin-metric-label">Total Gallery Photos</span>
+              <strong class="admin-metric-val" id="metricPhotos">0</strong>
+            </div>
+            <div class="admin-metric-card">
+              <span class="admin-metric-label">Total Client Reviews</span>
+              <strong class="admin-metric-val" id="metricReviews">0</strong>
+            </div>
+            <div class="admin-metric-card">
+              <span class="admin-metric-label">Average Rating</span>
+              <strong class="admin-metric-val" id="metricAvgRating">5.0 ★</strong>
+            </div>
+          </div>
+
+          <div class="admin-card">
+            <h3>Quick Owner Shortcuts</h3>
+            <p class="admin-muted">Send the client feedback link on WhatsApp, check live gallery, or jump directly to any manager.</p>
+            <div class="admin-quick-btns">
+              <button type="button" id="adminCopyFeedbackLinkBtn" class="btn btn-primary btn-sm">Copy Client Feedback Link</button>
+              <a href="feedback.html" class="btn btn-outline-gold btn-sm" target="_blank" rel="noopener">Open Feedback Form</a>
+              <a href="gallery.html" class="btn btn-outline-gold btn-sm" target="_blank" rel="noopener">Open Photo Gallery</a>
+            </div>
+          </div>
+        </div>
+
+        <!-- TAB 2: REVIEWS MODERATION -->
+        <div class="admin-tab-panel" data-panel="reviews">
+          <div class="admin-card">
+            <div class="admin-card-head">
+              <div>
+                <h3>Client Feedback &amp; Ratings</h3>
+                <p class="admin-muted">Approve, hide, or permanently delete any client or test review.</p>
+              </div>
+              <button type="button" id="adminReloadReviewsBtn" class="btn btn-outline-gold btn-sm">Refresh Reviews</button>
+            </div>
+            <div id="adminReviewsList" class="admin-reviews-list"></div>
+          </div>
+        </div>
+
+        <!-- TAB 3: GALLERY & PHOTO UPLOAD -->
+        <div class="admin-tab-panel" data-panel="gallery">
+          <div class="admin-card">
+            <div class="admin-card-head">
+              <div>
+                <h3>Work Photo Gallery Manager</h3>
+                <p class="admin-muted">Upload real photos directly from your phone or computer, edit titles, or remove demo SVG slots.</p>
+              </div>
+              <button type="button" id="adminSaveGalleryBtn" class="btn btn-primary btn-sm">Save Gallery Live</button>
+            </div>
+
+            <div class="admin-gallery-toolbar">
+              <div class="fb-field" style="flex: 1; min-width: 220px;">
+                <label for="adminGalleryCatSelect" class="fb-label">Select Project Category</label>
+                <select id="adminGalleryCatSelect" class="fb-input"></select>
+              </div>
+            </div>
+
+            <div class="admin-add-photo-box">
+              <div class="fb-field">
+                <label for="adminPhotoFileInput" class="fb-label">Upload Photo (From Phone / PC)</label>
+                <input type="file" id="adminPhotoFileInput" accept="image/*" class="fb-input admin-file-box">
+              </div>
+              <div class="fb-field">
+                <label for="adminPhotoUrlInput" class="fb-label">Or Paste Image Path / URL</label>
+                <input type="text" id="adminPhotoUrlInput" class="fb-input" placeholder="e.g. modern-kitchen-3.jpg or https://...">
+              </div>
+              <div class="fb-field">
+                <label for="adminPhotoTitleInput" class="fb-label">Photo Title</label>
+                <input type="text" id="adminPhotoTitleInput" class="fb-input" placeholder="e.g. Teak Modular Kitchen Shimla">
+              </div>
+              <div class="admin-add-photo-action">
+                <button type="button" id="adminAddPhotoBtn" class="btn btn-primary btn-sm" style="width: 100%; min-height: 46px;">
+                  <span>Upload &amp; Add Photo</span>
+                </button>
+              </div>
+            </div>
+
+            <div id="adminGalleryItemsGrid" class="admin-gallery-grid"></div>
+          </div>
+        </div>
+
+        <!-- TAB 4: CALCULATOR RATES -->
+        <div class="admin-tab-panel" data-panel="calculator">
+          <div class="admin-card">
+            <div class="admin-card-head">
+              <div>
+                <h3>Budget Calculator Rates</h3>
+                <p class="admin-muted">Update minimum &amp; maximum ₹ rates for With-Material and Labour-Only estimates.</p>
+              </div>
+              <button type="button" id="adminSaveCalcBtn" class="btn btn-primary btn-sm">Save Calculator Rates</button>
+            </div>
+
+            <div class="fb-field" style="max-width: 340px; margin-bottom: 18px;">
+              <label for="adminCalcWorkSelect" class="fb-label">Select Work Category</label>
+              <select id="adminCalcWorkSelect" class="fb-input">
+                <option value="kitchen">Modular Kitchen (per sq.ft)</option>
+                <option value="wardrobe">Wardrobe &amp; Almari (per sq.ft)</option>
+                <option value="tvunit">TV Unit &amp; Showcase (per sq.ft)</option>
+                <option value="bed">Custom Bed (per unit)</option>
+                <option value="sofa">Custom Sofa Set (per seat)</option>
+                <option value="door">Wooden Door &amp; Frame (per door)</option>
+                <option value="fullhome">Full Home Woodwork (per sq.ft)</option>
+              </select>
+            </div>
+
+            <div id="adminCalcEditor" class="admin-calc-editor"></div>
+          </div>
+        </div>
+
+        <!-- TAB 5: SITE INFO, STATS & FAQS -->
+        <div class="admin-tab-panel" data-panel="settings">
+          <div class="admin-card">
+            <div class="admin-card-head">
+              <div>
+                <h3>Business Info, Stats &amp; AI Welcome</h3>
+                <p class="admin-muted">Changes update top bar, call/WhatsApp links, About counters, and AI Assistant live.</p>
+              </div>
+              <button type="button" id="adminSaveSettingsBtn" class="btn btn-primary btn-sm">Save Settings Live</button>
+            </div>
+
+            <div class="feedback-form-grid">
+              <div class="fb-field" style="grid-column: 1 / -1;">
+                <label for="adminSetAnnouncement" class="fb-label">Top Announcement Bar Text</label>
+                <input type="text" id="adminSetAnnouncement" class="fb-input">
+              </div>
+
+              <div class="fb-field">
+                <label for="adminSetPhone" class="fb-label">Phone Number (10 digits)</label>
+                <input type="text" id="adminSetPhone" class="fb-input" maxlength="15">
+              </div>
+
+              <div class="fb-field">
+                <label for="adminSetPhoneIntl" class="fb-label">WhatsApp Number (with 91)</label>
+                <input type="text" id="adminSetPhoneIntl" class="fb-input" maxlength="16">
+              </div>
+
+              <div class="fb-field">
+                <label for="adminStatProjects" class="fb-label">Projects Completed</label>
+                <input type="number" id="adminStatProjects" class="fb-input" min="1">
+              </div>
+
+              <div class="fb-field">
+                <label for="adminStatTeam" class="fb-label">Team Members</label>
+                <input type="number" id="adminStatTeam" class="fb-input" min="1">
+              </div>
+
+              <div class="fb-field">
+                <label for="adminStatYears" class="fb-label">Years Experience</label>
+                <input type="number" id="adminStatYears" class="fb-input" min="1">
+              </div>
+
+              <div class="fb-field">
+                <label for="adminStatRunning" class="fb-label">Running Projects</label>
+                <input type="number" id="adminStatRunning" class="fb-input" min="0">
+              </div>
+
+              <div class="fb-field" style="grid-column: 1 / -1;">
+                <label for="adminSetAiHi" class="fb-label">AI Assistant Welcome (Hinglish)</label>
+                <textarea id="adminSetAiHi" class="fb-input fb-textarea" rows="2"></textarea>
+              </div>
+
+              <div class="fb-field" style="grid-column: 1 / -1;">
+                <label for="adminSetAiEn" class="fb-label">AI Assistant Welcome (English)</label>
+                <textarea id="adminSetAiEn" class="fb-input fb-textarea" rows="2"></textarea>
+              </div>
+            </div>
+          </div>
+
+          <div class="admin-card" style="margin-top: 22px;">
+            <div class="admin-card-head">
+              <div>
+                <h3>FAQ Manager</h3>
+                <p class="admin-muted">Add, edit, or delete questions shown in the FAQ section.</p>
+              </div>
+              <button type="button" id="adminAddFaqBtn" class="btn btn-outline-gold btn-sm">+ Add New FAQ</button>
+            </div>
+            <div id="adminFaqList" class="admin-faq-list"></div>
+          </div>
+        </div>
+
+      </section>
+    </div>
+  </main>
+
+  <script src="cloud-config.js"></script>
+  <script src="site-sync.js"></script>
+  <script src="feedback-config.js"></script>
+  <script src="admin.js"></script>
+</body>
+</html>

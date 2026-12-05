@@ -3,8 +3,8 @@
  * Handles smooth animations, scroll triggers, mobile menu, projects gallery & interactive states
  */
 
-// --- PROJECTS GALLERY DATA (Add or paste new photo file paths inside each category array) ---
-const projects = {
+// --- PROJECTS GALLERY DATA (Synced dynamically with HD_SITE_DATA when available) ---
+const defaultProjects = {
   "Modern Kitchen": [
     "modern-kitchen-1.jpg",
     "modern-kitchen-2.jpg"
@@ -32,6 +32,20 @@ const projects = {
   "Full Home Interior": [
     "full-home-1.jpg"
   ]
+};
+
+const getProjectsMap = () => {
+  const liveGallery = window.HD_SITE_DATA?.gallery;
+  if (!liveGallery || typeof liveGallery !== 'object') return defaultProjects;
+  const map = {};
+  Object.entries(liveGallery).forEach(([cat, items]) => {
+    if (!Array.isArray(items) || !items.length) return;
+    const urls = items
+      .map((item) => (typeof item === 'string' ? item : item?.src))
+      .filter(Boolean);
+    if (urls.length) map[cat] = urls;
+  });
+  return Object.keys(map).length ? map : defaultProjects;
 };
 
 document.addEventListener('DOMContentLoaded', () => {
@@ -700,6 +714,7 @@ document.addEventListener('DOMContentLoaded', () => {
   };
 
   const openPanel = (category) => {
+    const projects = getProjectsMap();
     const photos = projects[category];
     if (!photos || !photos.length || !projectPanel) return;
 
@@ -713,8 +728,9 @@ document.addEventListener('DOMContentLoaded', () => {
       panelGalleryBtn.href = `gallery.html?work=${encodeURIComponent(category)}`;
     }
     if (panelWhatsappBtn) {
+      const intlPhone = window.HD_SITE_DATA?.phoneIntl || '918627824315';
       const msg = `Hello, I want a quote for ${category}`;
-      panelWhatsappBtn.href = `https://wa.me/918627824315?text=${encodeURIComponent(msg)}`;
+      panelWhatsappBtn.href = `https://wa.me/${intlPhone}?text=${encodeURIComponent(msg)}`;
     }
 
     if (panelThumbs) {
@@ -776,7 +792,10 @@ document.addEventListener('DOMContentLoaded', () => {
     updateBodyScrollLock();
   };
 
-  if (projectsGrid) {
+  const renderProjectsGrid = () => {
+    if (!projectsGrid) return;
+    projectsGrid.innerHTML = '';
+    const projects = getProjectsMap();
     Object.entries(projects).forEach(([category, photos], idx) => {
       if (!photos || !photos.length) return;
       const card = document.createElement('article');
@@ -833,7 +852,10 @@ document.addEventListener('DOMContentLoaded', () => {
       projectsGrid.appendChild(card);
       revealObserver.observe(card);
     });
-  }
+  };
+
+  renderProjectsGrid();
+  window.addEventListener('hd:site-data-ready', renderProjectsGrid);
 
   panelCloseBtn?.addEventListener('click', closePanel);
   panelBackdrop?.addEventListener('click', closePanel);
@@ -898,4 +920,234 @@ document.addEventListener('DOMContentLoaded', () => {
       renderSlide(activeIndex + 1);
     }
   });
+
+  // --- 7. INTERACTIVE BUDGET & ESTIMATE CALCULATOR ---
+  const calcWorkType = document.getElementById('calcWorkType');
+  const calcSizeRange = document.getElementById('calcSizeRange');
+  const calcSizeLabel = document.getElementById('calcSizeLabel');
+  const calcSizeDisplay = document.getElementById('calcSizeDisplay');
+  const calcMinLabel = document.getElementById('calcMinLabel');
+  const calcMaxLabel = document.getElementById('calcMaxLabel');
+  const calcModeGroup = document.getElementById('calcModeGroup');
+  const calcGradeGroup = document.getElementById('calcGradeGroup');
+  const calcPriceOutput = document.getElementById('calcPriceOutput');
+  const calcSummaryMeta = document.getElementById('calcSummaryMeta');
+  const calcTimeline = document.getElementById('calcTimeline');
+  const calcWhatsappBtn = document.getElementById('calcWhatsappBtn');
+
+  if (calcWorkType && calcSizeRange && calcPriceOutput) {
+    const CALC_CONFIG = {
+      kitchen: {
+        label: 'Modular Kitchen',
+        unit: 'sq.ft',
+        prompt: '2. Approximate Area (sq.ft)',
+        min: 30, max: 250, step: 5, def: 80,
+        timeline: '12 – 18 Days',
+        material: { standard: [1100, 1350], premium: [1400, 1800], luxury: [1900, 2500] },
+        labour: { standard: [320, 420], premium: [430, 550], luxury: [580, 750] }
+      },
+      wardrobe: {
+        label: 'Wardrobe & Almari',
+        unit: 'sq.ft',
+        prompt: '2. Wardrobe Front Area (sq.ft)',
+        min: 25, max: 300, step: 5, def: 75,
+        timeline: '7 – 12 Days',
+        material: { standard: [950, 1200], premium: [1250, 1600], luxury: [1700, 2250] },
+        labour: { standard: [280, 360], premium: [380, 480], luxury: [500, 650] }
+      },
+      tvunit: {
+        label: 'TV Unit & Showcase',
+        unit: 'sq.ft',
+        prompt: '2. Wall Unit Area (sq.ft)',
+        min: 15, max: 150, step: 5, def: 45,
+        timeline: '5 – 9 Days',
+        material: { standard: [850, 1100], premium: [1150, 1500], luxury: [1600, 2100] },
+        labour: { standard: [260, 340], premium: [350, 450], luxury: [470, 600] }
+      },
+      bed: {
+        label: 'Custom Bed',
+        unit: 'Beds',
+        prompt: '2. Number of Beds',
+        min: 1, max: 20, step: 1, def: 2,
+        timeline: '6 – 10 Days',
+        material: { standard: [24000, 32000], premium: [34000, 46000], luxury: [50000, 72000] },
+        labour: { standard: [7500, 10000], premium: [10500, 14000], luxury: [15000, 21000] }
+      },
+      sofa: {
+        label: 'Custom Sofa Set',
+        unit: 'Seats',
+        prompt: '2. Total Seating Capacity',
+        min: 3, max: 20, step: 1, def: 5,
+        timeline: '7 – 12 Days',
+        material: { standard: [5500, 7200], premium: [7500, 10500], luxury: [11500, 16500] },
+        labour: { standard: [2200, 3000], premium: [3200, 4200], luxury: [4500, 6000] }
+      },
+      door: {
+        label: 'Wooden Door & Frame',
+        unit: 'Doors',
+        prompt: '2. Number of Doors',
+        min: 1, max: 30, step: 1, def: 4,
+        timeline: '8 – 15 Days',
+        material: { standard: [14000, 19000], premium: [21000, 30000], luxury: [34000, 52000] },
+        labour: { standard: [4000, 5500], premium: [5800, 8000], luxury: [8500, 12500] }
+      },
+      fullhome: {
+        label: 'Full Home Woodwork',
+        unit: 'sq.ft',
+        prompt: '2. Total Carpet Area (sq.ft)',
+        min: 300, max: 3500, step: 50, def: 900,
+        timeline: '30 – 60 Days',
+        material: { standard: [650, 850], premium: [900, 1250], luxury: [1350, 1850] },
+        labour: { standard: [210, 280], premium: [290, 380], luxury: [400, 540] }
+      }
+    };
+
+    let selectedMode = 'material';
+    let selectedGrade = 'premium';
+
+    const getCalcConfig = () => window.HD_SITE_DATA?.calculatorRates || CALC_CONFIG;
+    const formatInr = (num) => `₹${Math.round(num).toLocaleString('en-IN')}`;
+
+    const applyWorkBounds = () => {
+      const map = getCalcConfig();
+      const cfg = map[calcWorkType.value] || map.kitchen;
+      calcSizeRange.min = cfg.min;
+      calcSizeRange.max = cfg.max;
+      calcSizeRange.step = cfg.step;
+      calcSizeRange.value = cfg.def;
+      if (calcSizeLabel) calcSizeLabel.textContent = cfg.prompt;
+      if (calcMinLabel) calcMinLabel.textContent = `${cfg.min} ${cfg.unit}`;
+      if (calcMaxLabel) calcMaxLabel.textContent = `${cfg.max} ${cfg.unit}`;
+    };
+
+    const updateCalculator = () => {
+      const map = getCalcConfig();
+      const cfg = map[calcWorkType.value] || map.kitchen;
+      const qty = Number(calcSizeRange.value) || cfg.def;
+      const [lowRate, highRate] = cfg[selectedMode][selectedGrade];
+      const minTotal = qty * lowRate;
+      const maxTotal = qty * highRate;
+      const modeText = selectedMode === 'material' ? 'With Material' : 'Labour Only';
+      const gradeText = `${selectedGrade.charAt(0).toUpperCase()}${selectedGrade.slice(1)} Finish`;
+
+      if (calcSizeDisplay) calcSizeDisplay.textContent = `${qty} ${cfg.unit}`;
+      calcPriceOutput.textContent = `${formatInr(minTotal)} – ${formatInr(maxTotal)}`;
+      if (calcSummaryMeta) {
+        calcSummaryMeta.textContent = `${cfg.label} • ${qty} ${cfg.unit} • ${modeText} • ${gradeText}`;
+      }
+      if (calcTimeline) calcTimeline.textContent = cfg.timeline;
+
+      if (calcWhatsappBtn) {
+        const intlPhone = window.HD_SITE_DATA?.phoneIntl || '918627824315';
+        const msg = `Hello HD Home Furniture Contractor, I checked your website calculator:\n• Work: ${cfg.label}\n• Size/Qty: ${qty} ${cfg.unit}\n• Contract: ${modeText}\n• Grade: ${gradeText}\n• Estimated Range: ${formatInr(minTotal)} - ${formatInr(maxTotal)}\nPlease share an exact quote & site visit availability.`;
+        calcWhatsappBtn.href = `https://wa.me/${intlPhone}?text=${encodeURIComponent(msg)}`;
+      }
+    };
+
+    calcWorkType.addEventListener('change', () => {
+      applyWorkBounds();
+      updateCalculator();
+    });
+
+    calcSizeRange.addEventListener('input', updateCalculator);
+
+    calcModeGroup?.addEventListener('click', (e) => {
+      const btn = e.target.closest('.calc-toggle-btn');
+      if (!btn) return;
+      selectedMode = btn.getAttribute('data-mode') || 'material';
+      calcModeGroup.querySelectorAll('.calc-toggle-btn').forEach((b) => {
+        b.classList.toggle('active', b === btn);
+      });
+      updateCalculator();
+    });
+
+    calcGradeGroup?.addEventListener('click', (e) => {
+      const btn = e.target.closest('.calc-toggle-btn');
+      if (!btn) return;
+      selectedGrade = btn.getAttribute('data-grade') || 'premium';
+      calcGradeGroup.querySelectorAll('.calc-toggle-btn').forEach((b) => {
+        b.classList.toggle('active', b === btn);
+      });
+      updateCalculator();
+    });
+
+    applyWorkBounds();
+    updateCalculator();
+    window.addEventListener('hd:site-data-ready', updateCalculator);
+  }
+
+  // --- 8. BEFORE & AFTER RESTORATION SLIDER ---
+  const baSlider = document.getElementById('baSlider');
+  const baBeforeLayer = document.getElementById('baBeforeLayer');
+  const baDivider = document.getElementById('baDivider');
+
+  if (baSlider && baBeforeLayer && baDivider) {
+    const syncBeforeAfter = () => {
+      const pct = Math.min(90, Math.max(10, Number(baSlider.value) || 50));
+      baBeforeLayer.style.clipPath = `inset(0 ${100 - pct}% 0 0)`;
+      baDivider.style.left = `${pct}%`;
+    };
+    baSlider.addEventListener('input', syncBeforeAfter);
+    syncBeforeAfter();
+  }
+
+  // --- 9. FAQ ACCORDION ---
+  const faqList = document.getElementById('faqList');
+  if (faqList) {
+    const renderFaqs = () => {
+      const faqs = window.HD_SITE_DATA?.faqs;
+      if (!Array.isArray(faqs) || !faqs.length) return;
+      faqList.innerHTML = '';
+      faqs.forEach((item, idx) => {
+        const article = document.createElement('article');
+        article.className = `faq-item${idx === 0 ? ' is-open' : ''}`;
+
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'faq-question';
+        btn.setAttribute('aria-expanded', idx === 0 ? 'true' : 'false');
+
+        const qSpan = document.createElement('span');
+        qSpan.textContent = item.q;
+        const iconSpan = document.createElement('span');
+        iconSpan.className = 'faq-icon';
+        iconSpan.setAttribute('aria-hidden', 'true');
+        iconSpan.textContent = '+';
+
+        btn.appendChild(qSpan);
+        btn.appendChild(iconSpan);
+
+        const ansDiv = document.createElement('div');
+        ansDiv.className = 'faq-answer';
+        const p = document.createElement('p');
+        p.textContent = item.a;
+        ansDiv.appendChild(p);
+
+        article.appendChild(btn);
+        article.appendChild(ansDiv);
+        faqList.appendChild(article);
+      });
+    };
+
+    renderFaqs();
+    window.addEventListener('hd:site-data-ready', renderFaqs);
+
+    faqList.addEventListener('click', (e) => {
+      const btn = e.target.closest('.faq-question');
+      if (!btn) return;
+      const item = btn.closest('.faq-item');
+      if (!item) return;
+      const willOpen = !item.classList.contains('is-open');
+
+      faqList.querySelectorAll('.faq-item').forEach((other) => {
+        other.classList.remove('is-open');
+        other.querySelector('.faq-question')?.setAttribute('aria-expanded', 'false');
+      });
+
+      if (willOpen) {
+        item.classList.add('is-open');
+        btn.setAttribute('aria-expanded', 'true');
+      }
+    });
+  }
 });

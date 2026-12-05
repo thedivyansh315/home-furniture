@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#111111">
+  <meta name="description" content="Share your rating, review, and photo feedback with HD Home Furniture Contractor.">
+  <title>Client Feedback &amp; Rating | HD Home Furniture Contractor</title>
+
+  <link rel="icon" type="image/png" href="logo.png">
+  <link rel="apple-touch-icon" href="logo.png">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Rate Your Experience | HD Home Furniture Contractor">
+  <meta property="og:description" content="Share your star rating, email, feedback, and work photo with HD Home Furniture Contractor.">
+  <meta property="og:image" content="full-home-1.jpg">
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:ital,wght@0,300;0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body class="gallery-page feedback-page">
+
+  <header class="gallery-page-header">
+    <div class="container gallery-header-inner">
+      <a href="index.html#reviews" class="btn btn-outline-gold btn-sm gallery-back-btn">
+        <span aria-hidden="true">&larr;</span>
+        <span>Back to Reviews</span>
+      </a>
+
+      <a href="index.html" class="brand-logo gallery-brand-mini" aria-label="HD Home Furniture Contractor Home">
+        <span class="brand-logo-badge">
+          <img src="logo.png" alt="HD Home Furniture Contractor Logo" class="brand-logo-img" decoding="async" fetchpriority="high">
+        </span>
+        <div class="brand-lockup-text">
+          <div class="brand-lockup-main">Home <span>Furniture</span></div>
+          <div class="brand-lockup-contractor">
+            <span class="contractor-line"></span>
+            <span class="contractor-word">CONTRACTOR</span>
+            <span class="contractor-line"></span>
+          </div>
+        </div>
+      </a>
+
+      <a href="https://wa.me/918627824315" class="btn btn-primary btn-sm gallery-wa-header-btn" target="_blank" rel="noopener">
+        <span>WhatsApp</span>
+      </a>
+    </div>
+  </header>
+
+  <main class="feedback-main">
+    <section class="gallery-hero-band">
+      <div class="container">
+        <span class="section-subtitle">Client Review &amp; Rating</span>
+        <h1 class="feedback-hero-title">Share Your <span class="text-gold">Feedback</span></h1>
+        <p class="gallery-hero-desc">
+          Thank you for choosing HD Home Furniture Contractor. Submit your star rating, email ID, and photo — your review will appear on our website.
+        </p>
+      </div>
+    </section>
+
+    <section class="feedback-form-section">
+      <div class="container">
+        <div class="feedback-card-shell">
+          <form id="clientFeedbackForm" class="feedback-form" novalidate>
+            <div class="feedback-form-grid">
+              <div class="fb-field">
+                <label for="fbName" class="fb-label">Your Full Name <span class="fb-req">*</span></label>
+                <input type="text" id="fbName" class="fb-input" placeholder="e.g. Rajesh Sharma" required maxlength="80">
+              </div>
+
+              <div class="fb-field">
+                <label for="fbEmail" class="fb-label">Email ID <span class="fb-req">*</span></label>
+                <input type="email" id="fbEmail" class="fb-input" placeholder="e.g. rajesh@gmail.com" required maxlength="120">
+              </div>
+
+              <div class="fb-field">
+                <label for="fbCity" class="fb-label">City / District (Himachal)</label>
+                <input type="text" id="fbCity" class="fb-input" placeholder="e.g. Shimla, Manali, Mandi" maxlength="60">
+              </div>
+
+              <div class="fb-field">
+                <label for="fbWork" class="fb-label">Work Completed</label>
+                <select id="fbWork" class="fb-input fb-select">
+                  <option value="Modular Kitchen">Modular Kitchen</option>
+                  <option value="Wardrobe & Almari">Wardrobe &amp; Almari</option>
+                  <option value="Bed & Sofa">Bed &amp; Sofa</option>
+                  <option value="Door & Window Work">Door &amp; Window Work</option>
+                  <option value="TV Unit & Showcase">TV Unit &amp; Showcase</option>
+                  <option value="Polish & Repair">Polish &amp; Repair</option>
+                  <option value="Hotel & Resort Interiors">Hotel &amp; Resort Interiors</option>
+                  <option value="Full Home Interior">Full Home Interior</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="fb-field">
+              <span class="fb-label">Your Rating <span class="fb-req">*</span></span>
+              <div class="fb-stars-picker" id="fbStarsPicker" role="radiogroup" aria-label="Select star rating">
+                <button type="button" class="fb-star-btn is-active" data-rating="1" aria-label="1 Star">&#9733;</button>
+                <button type="button" class="fb-star-btn is-active" data-rating="2" aria-label="2 Stars">&#9733;</button>
+                <button type="button" class="fb-star-btn is-active" data-rating="3" aria-label="3 Stars">&#9733;</button>
+                <button type="button" class="fb-star-btn is-active" data-rating="4" aria-label="4 Stars">&#9733;</button>
+                <button type="button" class="fb-star-btn is-active" data-rating="5" aria-label="5 Stars">&#9733;</button>
+                <span class="fb-rating-label" id="fbRatingLabel">5 / 5 (Excellent)</span>
+              </div>
+              <input type="hidden" id="fbRatingValue" value="5">
+            </div>
+
+            <div class="fb-field">
+              <label for="fbPhotoInput" class="fb-label">Your Photo / Work Photo (Optional)</label>
+              <div class="fb-photo-upload">
+                <div class="fb-photo-preview" id="fbPhotoPreview">
+                  <span>No Photo</span>
+                </div>
+                <div class="fb-photo-controls">
+                  <input type="file" id="fbPhotoInput" accept="image/*" class="fb-file-input">
+                  <label for="fbPhotoInput" class="btn btn-outline-gold btn-sm">Choose Photo</label>
+                  <button type="button" id="fbPhotoClearBtn" class="fb-clear-photo" hidden>Remove</button>
+                  <p class="fb-hint">JPG, PNG, or WEBP — automatically resized for fast upload.</p>
+                </div>
+              </div>
+            </div>
+
+            <div class="fb-field">
+              <label for="fbMessage" class="fb-label">Your Review / Experience <span class="fb-req">*</span></label>
+              <textarea id="fbMessage" class="fb-input fb-textarea" rows="4" placeholder="Write how the woodwork, quality, and finishing turned out..." required maxlength="500"></textarea>
+            </div>
+
+            <div class="fb-status" id="fbStatusMsg" role="status" aria-live="polite" hidden></div>
+
+            <div class="fb-submit-row">
+              <button type="submit" id="fbSubmitBtn" class="btn btn-primary btn-lg">
+                <span>Submit Rating &amp; Review</span>
+              </button>
+              <a href="index.html#reviews" class="btn btn-outline-gold btn-lg">
+                <span>View All Reviews</span>
+              </a>
+            </div>
+          </form>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script src="cloud-config.js"></script>
+  <script src="site-sync.js"></script>
+  <script src="feedback-config.js"></script>
+  <script src="feedback.js"></script>
+  <script src="ai-assistant.js"></script>
+</body>
+</html>

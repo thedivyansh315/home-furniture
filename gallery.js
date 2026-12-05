@@ -4,33 +4,8 @@
  */
 
 document.addEventListener('DOMContentLoaded', () => {
-  const data = window.FULL_GALLERY_DATA || {};
-  const categoryNames = Object.keys(data);
-  if (!categoryNames.length) return;
-
   const params = new URLSearchParams(window.location.search);
   const requested = (params.get('work') || '').trim();
-  const matchedCategory =
-    categoryNames.find((name) => name.toLowerCase() === requested.toLowerCase()) ||
-    categoryNames[0];
-
-  const rawItems = data[matchedCategory] || [];
-  const photos = rawItems
-    .map((item, idx) => {
-      if (typeof item === 'string') {
-        return { src: item, title: `${matchedCategory} — Photo ${idx + 1}` };
-      }
-      if (item && item.src) {
-        return {
-          src: item.src,
-          title: item.title || `${matchedCategory} — Photo ${idx + 1}`
-        };
-      }
-      return null;
-    })
-    .filter(Boolean);
-
-  document.title = `${matchedCategory} Gallery | HD Home Furniture Contractor`;
 
   const titleEl = document.getElementById('galleryCategoryTitle');
   const countEl = document.getElementById('galleryPhotoCount');
@@ -38,20 +13,6 @@ document.addEventListener('DOMContentLoaded', () => {
   const headerWaBtn = document.getElementById('galleryHeaderWaBtn');
   const bottomWaBtn = document.getElementById('galleryBottomWaBtn');
   const gridEl = document.getElementById('fullGalleryGrid');
-
-  if (titleEl) titleEl.textContent = matchedCategory;
-  if (countEl) {
-    countEl.textContent = `${photos.length} ${photos.length === 1 ? 'Photo' : 'Photos'}`;
-  }
-  if (ctaTextEl) {
-    ctaTextEl.textContent = `Interested in ${matchedCategory} work? Send us a message on WhatsApp for pricing & designs.`;
-  }
-
-  const waUrl = `https://wa.me/918627824315?text=${encodeURIComponent(
-    `Hello, I saw your ${matchedCategory} gallery and want a quote.`
-  )}`;
-  if (headerWaBtn) headerWaBtn.href = waUrl;
-  if (bottomWaBtn) bottomWaBtn.href = waUrl;
 
   // Lightbox elements & controls
   const lightbox = document.getElementById('galleryLightbox');
@@ -62,6 +23,7 @@ document.addEventListener('DOMContentLoaded', () => {
   const lightboxNext = document.getElementById('galleryLightboxNext');
   const lightboxStage = document.getElementById('galleryLightboxStage');
 
+  let photos = [];
   let activeIndex = 0;
   const preloadedUrls = new Set();
   const preloadImage = (url) => {
@@ -110,59 +72,104 @@ document.addEventListener('DOMContentLoaded', () => {
     document.body.style.overflow = '';
   };
 
-  if (gridEl) {
-    gridEl.innerHTML = '';
-    photos.forEach((photo, idx) => {
-      const card = document.createElement('figure');
-      card.className = 'full-gallery-card';
-      card.setAttribute('tabindex', '0');
-      card.setAttribute('role', 'button');
-      card.setAttribute('aria-label', `Open ${photo.title} in full screen`);
+  const renderGalleryPage = () => {
+    const data = window.FULL_GALLERY_DATA || {};
+    const categoryNames = Object.keys(data);
+    if (!categoryNames.length) return;
 
-      const mediaWrap = document.createElement('div');
-      mediaWrap.className = 'full-gallery-media';
+    const matchedCategory =
+      categoryNames.find((name) => name.toLowerCase() === requested.toLowerCase()) ||
+      categoryNames[0];
 
-      const img = document.createElement('img');
-      img.src = photo.src;
-      img.alt = photo.title;
-      img.loading = idx < 4 ? 'eager' : 'lazy';
-      img.decoding = 'async';
-      img.className = 'full-gallery-img';
-
-      const numBadge = document.createElement('span');
-      numBadge.className = 'full-gallery-badge';
-      numBadge.textContent = `${idx + 1} / ${photos.length}`;
-
-      const zoomHint = document.createElement('span');
-      zoomHint.className = 'full-gallery-zoom-hint';
-      zoomHint.textContent = 'Tap to zoom full screen';
-
-      mediaWrap.appendChild(img);
-      mediaWrap.appendChild(numBadge);
-      mediaWrap.appendChild(zoomHint);
-
-      const caption = document.createElement('figcaption');
-      caption.className = 'full-gallery-caption';
-      caption.textContent = photo.title;
-
-      card.appendChild(mediaWrap);
-      card.appendChild(caption);
-
-      card.addEventListener('click', () => openLightbox(idx));
-      card.addEventListener('keydown', (e) => {
-        if (e.key === 'Enter' || e.key === ' ') {
-          e.preventDefault();
-          openLightbox(idx);
+    const rawItems = data[matchedCategory] || [];
+    photos = rawItems
+      .map((item, idx) => {
+        if (typeof item === 'string') {
+          return { src: item, title: `${matchedCategory} — Photo ${idx + 1}` };
         }
+        if (item && item.src) {
+          return {
+            src: item.src,
+            title: item.title || `${matchedCategory} — Photo ${idx + 1}`
+          };
+        }
+        return null;
+      })
+      .filter(Boolean);
+
+    document.title = `${matchedCategory} Gallery | HD Home Furniture Contractor`;
+    if (titleEl) titleEl.textContent = matchedCategory;
+    if (countEl) {
+      countEl.textContent = `${photos.length} ${photos.length === 1 ? 'Photo' : 'Photos'}`;
+    }
+    if (ctaTextEl) {
+      ctaTextEl.textContent = `Interested in ${matchedCategory} work? Send us a message on WhatsApp for pricing & designs.`;
+    }
+
+    const intlPhone = window.HD_SITE_DATA?.phoneIntl || '918627824315';
+    const waUrl = `https://wa.me/${intlPhone}?text=${encodeURIComponent(
+      `Hello, I saw your ${matchedCategory} gallery and want a quote.`
+    )}`;
+    if (headerWaBtn) headerWaBtn.href = waUrl;
+    if (bottomWaBtn) bottomWaBtn.href = waUrl;
+
+    if (gridEl) {
+      gridEl.innerHTML = '';
+      photos.forEach((photo, idx) => {
+        const card = document.createElement('figure');
+        card.className = 'full-gallery-card';
+        card.setAttribute('tabindex', '0');
+        card.setAttribute('role', 'button');
+        card.setAttribute('aria-label', `Open ${photo.title} in full screen`);
+
+        const mediaWrap = document.createElement('div');
+        mediaWrap.className = 'full-gallery-media';
+
+        const img = document.createElement('img');
+        img.src = photo.src;
+        img.alt = photo.title;
+        img.loading = idx < 4 ? 'eager' : 'lazy';
+        img.decoding = 'async';
+        img.className = 'full-gallery-img';
+
+        const numBadge = document.createElement('span');
+        numBadge.className = 'full-gallery-badge';
+        numBadge.textContent = `${idx + 1} / ${photos.length}`;
+
+        const zoomHint = document.createElement('span');
+        zoomHint.className = 'full-gallery-zoom-hint';
+        zoomHint.textContent = 'Tap to zoom full screen';
+
+        mediaWrap.appendChild(img);
+        mediaWrap.appendChild(numBadge);
+        mediaWrap.appendChild(zoomHint);
+
+        const caption = document.createElement('figcaption');
+        caption.className = 'full-gallery-caption';
+        caption.textContent = photo.title;
+
+        card.appendChild(mediaWrap);
+        card.appendChild(caption);
+
+        card.addEventListener('click', () => openLightbox(idx));
+        card.addEventListener('keydown', (e) => {
+          if (e.key === 'Enter' || e.key === ' ') {
+            e.preventDefault();
+            openLightbox(idx);
+          }
+        });
+
+        gridEl.appendChild(card);
       });
+    }
 
-      gridEl.appendChild(card);
-    });
-  }
+    const showArrows = photos.length > 1;
+    if (lightboxPrev) lightboxPrev.style.display = showArrows ? '' : 'none';
+    if (lightboxNext) lightboxNext.style.display = showArrows ? '' : 'none';
+  };
 
-  const showArrows = photos.length > 1;
-  if (lightboxPrev) lightboxPrev.style.display = showArrows ? '' : 'none';
-  if (lightboxNext) lightboxNext.style.display = showArrows ? '' : 'none';
+  renderGalleryPage();
+  window.addEventListener('hd:site-data-ready', renderGalleryPage);
 
   lightboxClose?.addEventListener('click', closeLightbox);
   lightboxPrev?.addEventListener('click', (e) => {

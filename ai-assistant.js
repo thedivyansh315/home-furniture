@@ -5,8 +5,10 @@
  */
 
 (function () {
-  const PHONE_DISPLAY = '8627824315';
-  const PHONE_INTL = '918627824315';
+  const getPhoneDisplay = () => window.HD_SITE_DATA?.phoneDisplay || '8627824315';
+  const getPhoneIntl = () => window.HD_SITE_DATA?.phoneIntl || '918627824315';
+  const PHONE_DISPLAY = getPhoneDisplay();
+  const PHONE_INTL = getPhoneIntl();
 
   const SERVICE_KNOWLEDGE = {
     kitchen: {
@@ -457,9 +459,22 @@
       if (/quote|estimate|visit|book|appointment|measure|naap|rate|price|cost|kitna|kharcha|budget|sqft|sq\.?\s*ft/i.test(lower)) {
         const preMsg =
           lang === 'hi'
-            ? 'Humare rates kaam ke size, wood/plywood grade (Teak, Pine, Marine Ply, HDHMR) aur finishing par depend karte hain. Hum pure Himachal Pradesh me FREE site visit & measurement dete hain!'
-            : 'Pricing depends on dimensions, wood/plywood grade (Teak, Pine, Marine Ply, HDHMR) and finish. We offer FREE site visits & measurements across Himachal Pradesh!';
-        appendMessage('bot', preMsg);
+            ? 'Humare rates kaam ke size, wood/plywood grade (Teak, Pine, Marine Ply, HDHMR) aur finishing par depend karte hain. Aap website ka Budget Calculator check kar sakte hain, aur hum pure Himachal Pradesh me FREE site visit dete hain!'
+            : 'Pricing depends on dimensions, wood/plywood grade (Teak, Pine, Marine Ply, HDHMR) and finish. You can check our Budget Calculator on the page, and we offer FREE site visits across Himachal Pradesh!';
+        appendMessage('bot', preMsg, [
+          {
+            label: lang === 'hi' ? 'Budget Calculator Dekhein' : 'Open Budget Calculator',
+            onClick: () => {
+              const calcEl = document.getElementById('calculator');
+              if (calcEl) {
+                closeWidget();
+                calcEl.scrollIntoView({ behavior: 'smooth', block: 'start' });
+              } else {
+                window.location.href = 'index.html#calculator';
+              }
+            }
+          }
+        ]);
         startQuoteFlow();
         return;
       }
@@ -632,10 +647,12 @@
     const showWelcomeMessage = () => {
       messagesEl.innerHTML = '';
       quoteFlow = null;
+      const customHi = window.HD_SITE_DATA?.aiWelcomeHi;
+      const customEn = window.HD_SITE_DATA?.aiWelcomeEn;
       const welcome =
         lang === 'hi'
-          ? 'Namaste! Main HD Home Furniture AI Assistant hoon. Main aapki custom furniture, modular kitchen, wardrobe, doors, polishing aur Himachal Pradesh me site visit quote me madad kar sakta hoon.'
-          : 'Hello! I am HD Home Furniture AI Assistant. Ask me about modular kitchens, wardrobes, beds, sofas, doors, polishing, or book a free site visit across Himachal Pradesh.';
+          ? (customHi || 'Namaste! Main HD Home Furniture AI Assistant hoon. Main aapki custom furniture, modular kitchen, wardrobe, doors, polishing aur Himachal Pradesh me site visit quote me madad kar sakta hoon.')
+          : (customEn || 'Hello! I am HD Home Furniture AI Assistant. Ask me about modular kitchens, wardrobes, beds, sofas, doors, polishing, or book a free site visit across Himachal Pradesh.');
 
       appendMessage('bot', welcome, [
         {
@@ -644,8 +661,8 @@
           onClick: () => startQuoteFlow()
         },
         {
-          label: `Call ${PHONE_DISPLAY}`,
-          href: `tel:+${PHONE_INTL}`
+          label: `Call ${getPhoneDisplay()}`,
+          href: `tel:+${getPhoneIntl()}`
         }
       ]);
     };
